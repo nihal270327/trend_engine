@@ -1,0 +1,79 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "trend-engine"
+version = "4.0.0"
+description = "Multi-source trend data aggregation engine"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+authors = [
+    {name = "TrendEngine"}
+]
+keywords = ["trends", "data", "analysis", "market", "social", "news"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Internet :: WWW/HTTP :: Dynamic Content",
+]
+
+dependencies = [
+    "pandas>=2.0.0",
+    "requests>=2.28.0",
+    "feedparser>=6.0.0",
+]
+
+[project.optional-dependencies]
+market = ["yfinance>=0.2.0"]
+all = [
+    "yfinance>=0.2.0",
+]
+dev = [
+    "pytest>=7.0.0",
+    "pytest-cov>=4.0.0",
+    "black>=23.0.0",
+    "ruff>=0.1.0",
+    "mypy>=1.0.0",
+    "pandas-stubs>=2.0.0",
+]
+
+[project.scripts]
+trend-engine = "trend_engine.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/trendengine/trend-engine"
+Documentation = "https://github.com/trendengine/trend-engine#readme"
+Repository = "https://github.com/trendengine/trend-engine"
+
+[tool.setuptools]
+packages = ["trend_engine", "trend_engine.providers"]
+package-dir = {"trend_engine" = ".", "trend_engine.providers" = "providers"}
+
+[tool.black]
+line-length = 100
+target-version = ["py310", "py311", "py312"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "C4"]
+ignore = ["E501"]
+
+[tool.mypy]
+python_version = "3.10"
+warn_return_any = true
+warn_unused_ignores = true
+disallow_untyped_defs = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-v --cov=trend_engine"

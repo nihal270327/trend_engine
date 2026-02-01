@@ -1,0 +1,1892 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trend Engine Pro - Real-Time Trend Analytics</title>
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #ec4899;
+            --accent: #06b6d4;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --bg-dark: #0f0f23;
+            --bg-card: rgba(255, 255, 255, 0.03);
+            --bg-card-hover: rgba(255, 255, 255, 0.06);
+            --border: rgba(255, 255, 255, 0.08);
+            --text-primary: #ffffff;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --gradient-1: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --gradient-2: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --gradient-3: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --gradient-4: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+            --glass: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-dark);
+            min-height: 100vh;
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
+
+        /* Animated background */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background:
+                radial-gradient(ellipse at 20% 20%, rgba(99, 102, 241, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(236, 72, 153, 0.1) 0%, transparent 50%),
+                radial-gradient(ellipse at 40% 60%, rgba(6, 182, 212, 0.08) 0%, transparent 50%);
+            animation: bgPulse 15s ease-in-out infinite;
+        }
+
+        @keyframes bgPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        /* Layout */
+        .app-container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 30px;
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            border: 1px solid var(--glass-border);
+            margin-bottom: 30px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-icon {
+            width: 50px;
+            height: 50px;
+            background: var(--gradient-1);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            box-shadow: 0 10px 40px rgba(99, 102, 241, 0.3);
+        }
+
+        .logo-text h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, #fff 0%, #a5b4fc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .logo-text span {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .live-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            border-radius: 30px;
+            font-size: 0.85rem;
+            color: var(--success);
+        }
+
+        .live-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--success);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.2); }
+        }
+
+        .refresh-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            background: var(--gradient-1);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 20px rgba(99, 102, 241, 0.3);
+        }
+
+        .refresh-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(99, 102, 241, 0.4);
+        }
+
+        .refresh-btn.loading {
+            opacity: 0.7;
+            pointer-events: none;
+        }
+
+        .refresh-btn svg {
+            transition: transform 0.5s ease;
+        }
+
+        .refresh-btn.loading svg {
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Navigation Tabs */
+        .nav-tabs {
+            display: flex;
+            gap: 8px;
+            padding: 8px;
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            border-radius: 16px;
+            border: 1px solid var(--glass-border);
+            margin-bottom: 30px;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .nav-tabs::-webkit-scrollbar {
+            display: none;
+        }
+
+        .nav-tab {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 24px;
+            background: transparent;
+            border: none;
+            border-radius: 12px;
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .nav-tab:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-primary);
+        }
+
+        .nav-tab.active {
+            background: var(--gradient-1);
+            color: white;
+            box-shadow: 0 4px 20px rgba(99, 102, 241, 0.3);
+        }
+
+        .nav-tab .icon {
+            font-size: 1.2rem;
+        }
+
+        /* KPI Cards */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .kpi-card {
+            padding: 24px;
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            border: 1px solid var(--glass-border);
+            transition: all 0.3s ease;
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(99, 102, 241, 0.3);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .kpi-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .kpi-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .kpi-icon.stocks { background: rgba(99, 102, 241, 0.15); }
+        .kpi-icon.crypto { background: rgba(245, 158, 11, 0.15); }
+        .kpi-icon.social { background: rgba(236, 72, 153, 0.15); }
+        .kpi-icon.trending { background: rgba(16, 185, 129, 0.15); }
+
+        .kpi-change {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .kpi-change.up {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--success);
+        }
+
+        .kpi-change.down {
+            background: rgba(239, 68, 68, 0.15);
+            color: var(--danger);
+        }
+
+        .kpi-value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .kpi-label {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        .kpi-sparkline {
+            margin-top: 15px;
+            height: 40px;
+        }
+
+        /* Content Sections */
+        .content-section {
+            display: none;
+        }
+
+        .content-section.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Chart Cards */
+        .chart-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .chart-card {
+            padding: 24px;
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            border: 1px solid var(--glass-border);
+        }
+
+        .chart-card.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .chart-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .chart-subtitle {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            margin-top: 4px;
+        }
+
+        .chart-controls {
+            display: flex;
+            gap: 8px;
+        }
+
+        .chart-btn {
+            padding: 6px 14px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .chart-btn:hover, .chart-btn.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+        }
+
+        .chart-container {
+            min-height: 300px;
+        }
+
+        /* Data Tables */
+        .data-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+        }
+
+        .data-card {
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            border: 1px solid var(--glass-border);
+            overflow: hidden;
+        }
+
+        .data-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .data-card-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .data-card-title .icon {
+            font-size: 1.3rem;
+        }
+
+        .data-card-badge {
+            padding: 4px 12px;
+            background: rgba(99, 102, 241, 0.15);
+            border-radius: 20px;
+            color: var(--primary);
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .data-list {
+            max-height: 450px;
+            overflow-y: auto;
+        }
+
+        .data-list::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .data-list::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .data-list::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 3px;
+        }
+
+        .data-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 24px;
+            border-bottom: 1px solid var(--border);
+            transition: background 0.2s ease;
+        }
+
+        .data-item:hover {
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .data-item:last-child {
+            border-bottom: none;
+        }
+
+        .data-item-main {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .data-item-title {
+            font-weight: 500;
+            margin-bottom: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .data-item-title a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .data-item-title a:hover {
+            color: var(--primary);
+        }
+
+        .data-item-meta {
+            display: flex;
+            gap: 12px;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .data-item-value {
+            text-align: right;
+        }
+
+        .data-item-price {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .data-item-change {
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .data-item-change.up { color: var(--success); }
+        .data-item-change.down { color: var(--danger); }
+
+        .data-rank {
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-right: 15px;
+        }
+
+        .data-rank.gold { background: rgba(245, 158, 11, 0.2); color: #f59e0b; }
+        .data-rank.silver { background: rgba(148, 163, 184, 0.2); color: #94a3b8; }
+        .data-rank.bronze { background: rgba(180, 83, 9, 0.2); color: #d97706; }
+
+        /* Tags/Badges */
+        .tag {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            margin-right: 6px;
+        }
+
+        .tag-primary { background: rgba(99, 102, 241, 0.15); color: #a5b4fc; }
+        .tag-success { background: rgba(16, 185, 129, 0.15); color: #6ee7b7; }
+        .tag-warning { background: rgba(245, 158, 11, 0.15); color: #fcd34d; }
+        .tag-danger { background: rgba(239, 68, 68, 0.15); color: #fca5a5; }
+        .tag-info { background: rgba(6, 182, 212, 0.15); color: #67e8f9; }
+        .tag-pink { background: rgba(236, 72, 153, 0.15); color: #f9a8d4; }
+
+        /* Loading Skeleton */
+        .skeleton {
+            background: linear-gradient(90deg, var(--glass) 25%, rgba(255,255,255,0.08) 50%, var(--glass) 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+            border-radius: 8px;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+
+        .skeleton-text { height: 16px; margin-bottom: 8px; }
+        .skeleton-text.lg { height: 24px; width: 60%; }
+        .skeleton-chart { height: 300px; }
+
+        /* Social Platform Icons */
+        .platform-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            margin-right: 12px;
+        }
+
+        .platform-youtube { background: linear-gradient(135deg, #ff0000 0%, #cc0000 100%); }
+        .platform-tiktok { background: linear-gradient(135deg, #000000 0%, #25f4ee 50%, #fe2c55 100%); }
+        .platform-instagram { background: linear-gradient(135deg, #833ab4 0%, #fd1d1d 50%, #fcb045 100%); }
+        .platform-twitter { background: linear-gradient(135deg, #1da1f2 0%, #0d8ecf 100%); }
+        .platform-reddit { background: linear-gradient(135deg, #ff4500 0%, #ff5722 100%); }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 30px;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        .footer a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 20px;
+                text-align: center;
+            }
+
+            .chart-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .data-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .kpi-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .nav-tabs {
+                justify-content: flex-start;
+            }
+        }
+
+        /* Tooltip */
+        .tooltip {
+            position: relative;
+        }
+
+        .tooltip::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 6px 12px;
+            background: rgba(0, 0, 0, 0.9);
+            color: white;
+            font-size: 0.75rem;
+            border-radius: 6px;
+            white-space: nowrap;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.2s ease;
+        }
+
+        .tooltip:hover::after {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* Custom scrollbar for entire page */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-dark);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Notification Toast */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            padding: 16px 24px;
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .toast-icon {
+            font-size: 1.2rem;
+        }
+
+        .toast-message {
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-animation"></div>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <div class="logo-icon">TE</div>
+                <div class="logo-text">
+                    <h1>Trend Engine</h1>
+                    <span>Real-Time Analytics</span>
+                </div>
+            </div>
+            <div class="header-actions">
+                <div class="live-indicator">
+                    <div class="live-dot"></div>
+                    <span>Live Updates</span>
+                </div>
+                <button class="refresh-btn" onclick="refreshAllData()">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M23 4v6h-6M1 20v-6h6"/>
+                        <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+                    </svg>
+                    Refresh
+                </button>
+            </div>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <nav class="nav-tabs">
+            <button class="nav-tab active" data-tab="dashboard">
+                <span class="icon">📊</span>
+                Dashboard
+            </button>
+            <button class="nav-tab" data-tab="stocks">
+                <span class="icon">📈</span>
+                Stocks & Crypto
+            </button>
+            <button class="nav-tab" data-tab="youtube">
+                <span class="icon">▶️</span>
+                YouTube
+            </button>
+            <button class="nav-tab" data-tab="tiktok">
+                <span class="icon">🎵</span>
+                TikTok
+            </button>
+            <button class="nav-tab" data-tab="instagram">
+                <span class="icon">📸</span>
+                Instagram
+            </button>
+            <button class="nav-tab" data-tab="news">
+                <span class="icon">📰</span>
+                News
+            </button>
+            <button class="nav-tab" data-tab="tech">
+                <span class="icon">💻</span>
+                Tech & GitHub
+            </button>
+        </nav>
+
+        <!-- Dashboard Section -->
+        <section id="dashboard" class="content-section active">
+            <!-- KPI Cards -->
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <div class="kpi-header">
+                        <div class="kpi-icon stocks">📈</div>
+                        <div class="kpi-change up" id="kpi-market-change">+0.00%</div>
+                    </div>
+                    <div class="kpi-value" id="kpi-market-value">--</div>
+                    <div class="kpi-label">S&P 500 Index</div>
+                    <div class="kpi-sparkline" id="sparkline-market"></div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-header">
+                        <div class="kpi-icon crypto">₿</div>
+                        <div class="kpi-change up" id="kpi-btc-change">+0.00%</div>
+                    </div>
+                    <div class="kpi-value" id="kpi-btc-value">--</div>
+                    <div class="kpi-label">Bitcoin Price</div>
+                    <div class="kpi-sparkline" id="sparkline-btc"></div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-header">
+                        <div class="kpi-icon social">🎬</div>
+                        <div class="kpi-change up">+12.5%</div>
+                    </div>
+                    <div class="kpi-value" id="kpi-social-value">--</div>
+                    <div class="kpi-label">Social Engagement</div>
+                    <div class="kpi-sparkline" id="sparkline-social"></div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-header">
+                        <div class="kpi-icon trending">🔥</div>
+                        <div class="kpi-change up">+8.3%</div>
+                    </div>
+                    <div class="kpi-value" id="kpi-trending-value">--</div>
+                    <div class="kpi-label">Trending Topics</div>
+                    <div class="kpi-sparkline" id="sparkline-trending"></div>
+                </div>
+            </div>
+
+            <!-- Main Charts -->
+            <div class="chart-grid">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <div>
+                            <div class="chart-title">Stock Market Performance</div>
+                            <div class="chart-subtitle">S&P 500 - Last 30 Days</div>
+                        </div>
+                        <div class="chart-controls">
+                            <button class="chart-btn active" data-period="30">30D</button>
+                            <button class="chart-btn" data-period="60">60D</button>
+                            <button class="chart-btn" data-period="90">90D</button>
+                        </div>
+                    </div>
+                    <div class="chart-container" id="chart-stock"></div>
+                </div>
+
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <div>
+                            <div class="chart-title">Social Platform Trends</div>
+                            <div class="chart-subtitle">Engagement comparison across platforms</div>
+                        </div>
+                    </div>
+                    <div class="chart-container" id="chart-social-comparison"></div>
+                </div>
+            </div>
+
+            <!-- Platform Comparison -->
+            <div class="chart-card full-width" style="margin-bottom: 30px;">
+                <div class="chart-header">
+                    <div>
+                        <div class="chart-title">Platform Analytics Overview</div>
+                        <div class="chart-subtitle">Daily active users, engagement rates, and growth</div>
+                    </div>
+                </div>
+                <div class="chart-container" id="chart-platform-comparison"></div>
+            </div>
+
+            <!-- Quick Overview Cards -->
+            <div class="data-grid">
+                <div class="data-card">
+                    <div class="data-card-header">
+                        <div class="data-card-title">
+                            <span class="icon">📈</span>
+                            Top Market Movers
+                        </div>
+                        <span class="data-card-badge">Live</span>
+                    </div>
+                    <div class="data-list" id="dashboard-market"></div>
+                </div>
+
+                <div class="data-card">
+                    <div class="data-card-header">
+                        <div class="data-card-title">
+                            <span class="icon">🎵</span>
+                            Trending on TikTok
+                        </div>
+                        <span class="data-card-badge">Hot</span>
+                    </div>
+                    <div class="data-list" id="dashboard-tiktok"></div>
+                </div>
+
+                <div class="data-card">
+                    <div class="data-card-header">
+                        <div class="data-card-title">
+                            <span class="icon">📸</span>
+                            Instagram Trending
+                        </div>
+                        <span class="data-card-badge">Viral</span>
+                    </div>
+                    <div class="data-list" id="dashboard-instagram"></div>
+                </div>
+
+                <div class="data-card">
+                    <div class="data-card-header">
+                        <div class="data-card-title">
+                            <span class="icon">▶️</span>
+                            YouTube Trending
+                        </div>
+                        <span class="data-card-badge">Popular</span>
+                    </div>
+                    <div class="data-list" id="dashboard-youtube"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Stocks & Crypto Section -->
+        <section id="stocks" class="content-section">
+            <div class="chart-grid">
+                <div class="chart-card full-width">
+                    <div class="chart-header">
+                        <div>
+                            <div class="chart-title">Market Overview - Candlestick Chart</div>
+                            <div class="chart-subtitle">S&P 500 OHLC data</div>
+                        </div>
+                        <div class="chart-controls">
+                            <button class="chart-btn active" data-symbol="^GSPC">S&P 500</button>
+                            <button class="chart-btn" data-symbol="^DJI">Dow Jones</button>
+                            <button class="chart-btn" data-symbol="^IXIC">NASDAQ</button>
+                        </div>
+                    </div>
+                    <div class="chart-container" id="chart-candlestick"></div>
+                </div>
+            </div>
+
+            <div class="data-grid">
+                <div class="data-card">
+                    <div class="data-card-header">
+                        <div class="data-card-title">
+                            <span class="icon">📊</span>
+                            Stock Indices
+                        </div>
+                        <span class="data-card-badge">Real-time</span>
+                    </div>
+                    <div class="data-list" id="list-indices"></div>
+                </div>
+
+                <div class="data-card">
+                    <div class="data-card-header">
+                        <div class="data-card-title">
+                            <span class="icon">₿</span>
+                            Cryptocurrency
+                        </div>
+                        <span class="data-card-badge">24h Change</span>
+                    </div>
+                    <div class="data-list" id="list-crypto"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- YouTube Section -->
+        <section id="youtube" class="content-section">
+            <div class="chart-grid">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <div>
+                            <div class="chart-title">YouTube Trends Over Time</div>
+                            <div class="chart-subtitle">Views and engagement trends</div>
+                        </div>
+                    </div>
+                    <div class="chart-container" id="chart-youtube-trends"></div>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <div>
+                            <div class="chart-title">Category Distribution</div>
+                            <div class="chart-subtitle">Trending videos by category</div>
+                        </div>
+                    </div>
+                    <div class="chart-container" id="chart-youtube-categories"></div>
+                </div>
+            </div>
+
+            <div class="data-card" style="margin-top: 20px;">
+                <div class="data-card-header">
+                    <div class="data-card-title">
+                        <div class="platform-icon platform-youtube">▶️</div>
+                        Trending Videos
+                    </div>
+                    <span class="data-card-badge">US Region</span>
+                </div>
+                <div class="data-list" id="list-youtube"></div>
+            </div>
+        </section>
+
+        <!-- TikTok Section -->
+        <section id="tiktok" class="content-section">
+            <div class="chart-grid">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <div>
+                            <div class="chart-title">TikTok Engagement Trends</div>
+                            <div class="chart-subtitle">Hashtag views and viral content</div>
+                        </div>
+                    </div>
+                    <div class="chart-container" id="chart-tiktok-trends"></div>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <div>
+                            <div class="chart-title">Top Categories</div>
+                            <div class="chart-subtitle">Content distribution</div>
+                        </div>
+                    </div>
+                    <div class="chart-container" id="chart-tiktok-categories"></div>
+                </div>
+            </div>
+
+            <div class="data-grid" style="margin-top: 20px;">
+                <div class="data-card">
+                    <div class="data-card-header">
+                        <div class="data-card-title">
+                            <span class="icon">#️⃣</span>
+                            Trending Hashtags
+                        </div>
+                        <span class="data-card-badge">Hot</span>
+                    </div>
+                    <div class="data-list" id="list-tiktok-hashtags"></div>
+                </div>
+
+                <div class="data-card">
+                    <div class="data-card-header">
+                        <div class="data-card-title">
+                            <span class="icon">🎵</span>
+                            Trending Sounds
+                        </div>
+                        <span class="data-card-badge">Viral</span>
+                    </div>
+                    <div class="data-list" id="list-tiktok-sounds"></div>
+                </div>
+
+                <div class="data-card">
+                    <div class="data-card-header">
+                        <div class="data-card-title">
+                            <span class="icon">⭐</span>
+                            Top Creators
+                        </div>
+                        <span class="data-card-badge">Rising</span>
+                    </div>
+                    <div class="data-list" id="list-tiktok-creators"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Instagram Section -->
+        <section id="instagram" class="content-section">
+            <div class="chart-grid">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <div>
+                            <div class="chart-title">Instagram Engagement Trends</div>
+                            <div class="chart-subtitle">30-day engagement rate analysis</div>
+                        </div>
+                    </div>
+                    <div class="chart-container" id="chart-instagram-trends"></div>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <div>
+                            <div class="chart-title">Content Categories</div>
+                            <div class="chart-subtitle">Trending content by category</div>
+                        </div>
+                    </div>
+                    <div class="chart-container" id="chart-instagram-categories"></div>
+                </div>
+            </div>
+
+            <div class="data-grid" style="margin-top: 20px;">
+                <div class="data-card">
+                    <div class="data-card-header">
+                        <div class="data-card-title">
+                            <span class="icon">#️⃣</span>
+                            Trending Hashtags
+                        </div>
+                        <span class="data-card-badge">Viral</span>
+                    </div>
+                    <div class="data-list" id="list-instagram-hashtags"></div>
+                </div>
+
+                <div class="data-card">
+                    <div class="data-card-header">
+                        <div class="data-card-title">
+                            <span class="icon">🎬</span>
+                            Trending Reels
+                        </div>
+                        <span class="data-card-badge">Hot</span>
+                    </div>
+                    <div class="data-list" id="list-instagram-reels"></div>
+                </div>
+
+                <div class="data-card">
+                    <div class="data-card-header">
+                        <div class="data-card-title">
+                            <span class="icon">⭐</span>
+                            Top Creators
+                        </div>
+                        <span class="data-card-badge">Verified</span>
+                    </div>
+                    <div class="data-list" id="list-instagram-creators"></div>
+                </div>
+
+                <div class="data-card">
+                    <div class="data-card-header">
+                        <div class="data-card-title">
+                            <span class="icon">🎵</span>
+                            Trending Audio
+                        </div>
+                        <span class="data-card-badge">Popular</span>
+                    </div>
+                    <div class="data-list" id="list-instagram-audio"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- News Section -->
+        <section id="news" class="content-section">
+            <div class="data-grid">
+                <div class="data-card">
+                    <div class="data-card-header">
+                        <div class="data-card-title">
+                            <span class="icon">📰</span>
+                            Top Headlines
+                        </div>
+                        <span class="data-card-badge">Breaking</span>
+                    </div>
+                    <div class="data-list" id="list-news"></div>
+                </div>
+
+                <div class="data-card">
+                    <div class="data-card-header">
+                        <div class="data-card-title">
+                            <span class="icon">💡</span>
+                            Hacker News
+                        </div>
+                        <span class="data-card-badge">Tech</span>
+                    </div>
+                    <div class="data-list" id="list-hackernews"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tech & GitHub Section -->
+        <section id="tech" class="content-section">
+            <div class="data-grid">
+                <div class="data-card">
+                    <div class="data-card-header">
+                        <div class="data-card-title">
+                            <span class="icon">⭐</span>
+                            GitHub Trending
+                        </div>
+                        <span class="data-card-badge">Daily</span>
+                    </div>
+                    <div class="data-list" id="list-github"></div>
+                </div>
+
+                <div class="data-card">
+                    <div class="data-card-header">
+                        <div class="data-card-title">
+                            <span class="icon">🚀</span>
+                            Product Hunt
+                        </div>
+                        <span class="data-card-badge">Today</span>
+                    </div>
+                    <div class="data-list" id="list-producthunt"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>Trend Engine Pro v4.0 - Real-time trend analytics powered by multiple data sources</p>
+            <p>Last updated: <span id="last-updated">--</span></p>
+        </footer>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">
+        <span class="toast-icon">✓</span>
+        <span class="toast-message">Data refreshed successfully</span>
+    </div>
+
+    <script>
+        // ==================== Configuration ====================
+        const API_BASE = '';
+        let charts = {};
+        let ws = null;
+
+        // ==================== Utility Functions ====================
+        function formatNumber(num) {
+            if (num === null || num === undefined) return '--';
+            if (num >= 1e12) return (num / 1e12).toFixed(1) + 'T';
+            if (num >= 1e9) return (num / 1e9).toFixed(1) + 'B';
+            if (num >= 1e6) return (num / 1e6).toFixed(1) + 'M';
+            if (num >= 1e3) return (num / 1e3).toFixed(1) + 'K';
+            return num.toLocaleString();
+        }
+
+        function formatPrice(price) {
+            if (price === null || price === undefined) return '--';
+            if (price >= 1) return '$' + price.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+            return '$' + price.toFixed(6);
+        }
+
+        function formatPercent(value) {
+            if (value === null || value === undefined) return '--';
+            const prefix = value >= 0 ? '+' : '';
+            return prefix + value.toFixed(2) + '%';
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.querySelector('.toast-message').textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        function getRankClass(rank) {
+            if (rank === 1) return 'gold';
+            if (rank === 2) return 'silver';
+            if (rank === 3) return 'bronze';
+            return '';
+        }
+
+        // ==================== Tab Navigation ====================
+        document.querySelectorAll('.nav-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
+                tab.classList.add('active');
+                document.getElementById(tab.dataset.tab).classList.add('active');
+            });
+        });
+
+        // ==================== Chart Configurations ====================
+        const chartOptions = {
+            chart: {
+                background: 'transparent',
+                toolbar: { show: false },
+                animations: {
+                    enabled: true,
+                    easing: 'easeinout',
+                    speed: 800
+                }
+            },
+            theme: { mode: 'dark' },
+            grid: {
+                borderColor: 'rgba(255,255,255,0.1)',
+                strokeDashArray: 4
+            },
+            tooltip: {
+                theme: 'dark',
+                style: { fontSize: '12px' }
+            },
+            colors: ['#6366f1', '#ec4899', '#06b6d4', '#10b981', '#f59e0b']
+        };
+
+        // ==================== Initialize Charts ====================
+        function initCharts() {
+            // Stock Chart
+            charts.stock = new ApexCharts(document.getElementById('chart-stock'), {
+                ...chartOptions,
+                chart: { ...chartOptions.chart, type: 'area', height: 300 },
+                series: [{ name: 'S&P 500', data: [] }],
+                xaxis: { type: 'datetime', labels: { style: { colors: '#94a3b8' } } },
+                yaxis: { labels: { style: { colors: '#94a3b8' }, formatter: (val) => formatPrice(val) } },
+                fill: {
+                    type: 'gradient',
+                    gradient: { shadeIntensity: 1, opacityFrom: 0.5, opacityTo: 0.1 }
+                },
+                stroke: { curve: 'smooth', width: 2 }
+            });
+            charts.stock.render();
+
+            // Social Comparison Chart
+            charts.socialComparison = new ApexCharts(document.getElementById('chart-social-comparison'), {
+                ...chartOptions,
+                chart: { ...chartOptions.chart, type: 'line', height: 300 },
+                series: [],
+                xaxis: { type: 'datetime', labels: { style: { colors: '#94a3b8' } } },
+                yaxis: { labels: { style: { colors: '#94a3b8' } } },
+                stroke: { curve: 'smooth', width: 3 },
+                legend: { position: 'top', horizontalAlign: 'right', labels: { colors: '#94a3b8' } }
+            });
+            charts.socialComparison.render();
+
+            // Platform Comparison Chart
+            charts.platformComparison = new ApexCharts(document.getElementById('chart-platform-comparison'), {
+                ...chartOptions,
+                chart: { ...chartOptions.chart, type: 'bar', height: 350 },
+                series: [],
+                xaxis: { categories: ['YouTube', 'TikTok', 'Instagram', 'Twitter', 'Reddit'], labels: { style: { colors: '#94a3b8' } } },
+                yaxis: { labels: { style: { colors: '#94a3b8' } } },
+                plotOptions: {
+                    bar: { borderRadius: 8, columnWidth: '60%', dataLabels: { position: 'top' } }
+                },
+                legend: { position: 'top', horizontalAlign: 'right', labels: { colors: '#94a3b8' } }
+            });
+            charts.platformComparison.render();
+
+            // Candlestick Chart
+            charts.candlestick = new ApexCharts(document.getElementById('chart-candlestick'), {
+                ...chartOptions,
+                chart: { ...chartOptions.chart, type: 'candlestick', height: 400 },
+                series: [{ data: [] }],
+                xaxis: { type: 'datetime', labels: { style: { colors: '#94a3b8' } } },
+                yaxis: { tooltip: { enabled: true }, labels: { style: { colors: '#94a3b8' }, formatter: (val) => formatPrice(val) } },
+                plotOptions: {
+                    candlestick: {
+                        colors: { upward: '#10b981', downward: '#ef4444' }
+                    }
+                }
+            });
+            charts.candlestick.render();
+
+            // YouTube Trends Chart
+            charts.youtubeTrends = new ApexCharts(document.getElementById('chart-youtube-trends'), {
+                ...chartOptions,
+                chart: { ...chartOptions.chart, type: 'area', height: 300 },
+                series: [{ name: 'Total Views', data: [] }],
+                xaxis: { type: 'datetime', labels: { style: { colors: '#94a3b8' } } },
+                yaxis: { labels: { style: { colors: '#94a3b8' }, formatter: (val) => formatNumber(val) } },
+                colors: ['#ff0000'],
+                fill: { type: 'gradient', gradient: { shadeIntensity: 1, opacityFrom: 0.5, opacityTo: 0.1 } }
+            });
+            charts.youtubeTrends.render();
+
+            // YouTube Categories Chart
+            charts.youtubeCategories = new ApexCharts(document.getElementById('chart-youtube-categories'), {
+                ...chartOptions,
+                chart: { ...chartOptions.chart, type: 'donut', height: 300 },
+                series: [30, 25, 20, 15, 10],
+                labels: ['Music', 'Gaming', 'Entertainment', 'Sports', 'News'],
+                colors: ['#6366f1', '#ec4899', '#06b6d4', '#10b981', '#f59e0b'],
+                legend: { position: 'bottom', labels: { colors: '#94a3b8' } }
+            });
+            charts.youtubeCategories.render();
+
+            // TikTok Trends Chart
+            charts.tiktokTrends = new ApexCharts(document.getElementById('chart-tiktok-trends'), {
+                ...chartOptions,
+                chart: { ...chartOptions.chart, type: 'area', height: 300 },
+                series: [{ name: 'Engagement', data: [] }],
+                xaxis: { type: 'datetime', labels: { style: { colors: '#94a3b8' } } },
+                yaxis: { labels: { style: { colors: '#94a3b8' } } },
+                colors: ['#fe2c55'],
+                fill: { type: 'gradient', gradient: { shadeIntensity: 1, opacityFrom: 0.5, opacityTo: 0.1 } }
+            });
+            charts.tiktokTrends.render();
+
+            // TikTok Categories Chart
+            charts.tiktokCategories = new ApexCharts(document.getElementById('chart-tiktok-categories'), {
+                ...chartOptions,
+                chart: { ...chartOptions.chart, type: 'polarArea', height: 300 },
+                series: [25, 22, 18, 15, 12, 8],
+                labels: ['Dance', 'Comedy', 'Music', 'Food', 'Fashion', 'Tech'],
+                colors: ['#fe2c55', '#25f4ee', '#6366f1', '#10b981', '#f59e0b', '#ec4899'],
+                legend: { position: 'bottom', labels: { colors: '#94a3b8' } }
+            });
+            charts.tiktokCategories.render();
+
+            // Instagram Trends Chart
+            charts.instagramTrends = new ApexCharts(document.getElementById('chart-instagram-trends'), {
+                ...chartOptions,
+                chart: { ...chartOptions.chart, type: 'area', height: 300 },
+                series: [{ name: 'Engagement Rate', data: [] }],
+                xaxis: { type: 'datetime', labels: { style: { colors: '#94a3b8' } } },
+                yaxis: { labels: { style: { colors: '#94a3b8' }, formatter: (val) => val.toFixed(1) + '%' } },
+                colors: ['#e1306c'],
+                fill: { type: 'gradient', gradient: { shadeIntensity: 1, opacityFrom: 0.5, opacityTo: 0.1 } }
+            });
+            charts.instagramTrends.render();
+
+            // Instagram Categories Chart
+            charts.instagramCategories = new ApexCharts(document.getElementById('chart-instagram-categories'), {
+                ...chartOptions,
+                chart: { ...chartOptions.chart, type: 'radar', height: 300 },
+                series: [{ name: 'Engagement', data: [80, 70, 65, 60, 55, 50] }],
+                labels: ['Fashion', 'Beauty', 'Fitness', 'Food', 'Travel', 'Lifestyle'],
+                colors: ['#e1306c'],
+                stroke: { width: 2 },
+                fill: { opacity: 0.3 },
+                markers: { size: 4 },
+                yaxis: { show: false }
+            });
+            charts.instagramCategories.render();
+
+            // Initialize sparklines
+            initSparklines();
+        }
+
+        function initSparklines() {
+            const sparklineOptions = {
+                chart: { type: 'line', height: 40, sparkline: { enabled: true } },
+                stroke: { curve: 'smooth', width: 2 },
+                tooltip: { enabled: false }
+            };
+
+            ['market', 'btc', 'social', 'trending'].forEach((id, i) => {
+                const colors = ['#6366f1', '#f59e0b', '#ec4899', '#10b981'];
+                charts[`sparkline-${id}`] = new ApexCharts(document.getElementById(`sparkline-${id}`), {
+                    ...sparklineOptions,
+                    series: [{ data: Array(10).fill(0).map(() => Math.random() * 100) }],
+                    colors: [colors[i]]
+                });
+                charts[`sparkline-${id}`].render();
+            });
+        }
+
+        // ==================== Data Fetching ====================
+        async function fetchData(endpoint) {
+            try {
+                const response = await fetch(API_BASE + endpoint);
+                if (!response.ok) throw new Error('API Error');
+                return await response.json();
+            } catch (error) {
+                console.error('Fetch error:', error);
+                return null;
+            }
+        }
+
+        // ==================== Render Functions ====================
+        function renderMarketData(indices, crypto) {
+            // Update KPIs
+            if (indices && indices.length > 0) {
+                const sp500 = indices.find(i => i.symbol === '^GSPC' || i.name?.includes('S&P'));
+                if (sp500) {
+                    document.getElementById('kpi-market-value').textContent = formatPrice(sp500.price);
+                    const changeEl = document.getElementById('kpi-market-change');
+                    changeEl.textContent = formatPercent(sp500.change_pct);
+                    changeEl.className = 'kpi-change ' + (sp500.change_pct >= 0 ? 'up' : 'down');
+                }
+            }
+
+            if (crypto && crypto.length > 0) {
+                const btc = crypto.find(c => c.symbol === 'BTC' || c.name === 'Bitcoin');
+                if (btc) {
+                    document.getElementById('kpi-btc-value').textContent = formatPrice(btc.price);
+                    const changeEl = document.getElementById('kpi-btc-change');
+                    const change = btc.change_24h || btc.change_pct || 0;
+                    changeEl.textContent = formatPercent(change);
+                    changeEl.className = 'kpi-change ' + (change >= 0 ? 'up' : 'down');
+                }
+            }
+
+            // Render lists
+            const indicesHtml = (indices || []).slice(0, 8).map((item, i) => `
+                <div class="data-item">
+                    <div class="data-rank ${getRankClass(i + 1)}">${i + 1}</div>
+                    <div class="data-item-main">
+                        <div class="data-item-title">${item.name}</div>
+                        <div class="data-item-meta">
+                            <span>${item.symbol}</span>
+                        </div>
+                    </div>
+                    <div class="data-item-value">
+                        <div class="data-item-price">${formatPrice(item.price)}</div>
+                        <div class="data-item-change ${item.change_pct >= 0 ? 'up' : 'down'}">${formatPercent(item.change_pct)}</div>
+                    </div>
+                </div>
+            `).join('');
+            document.getElementById('list-indices').innerHTML = indicesHtml || '<div class="data-item">No data available</div>';
+
+            const cryptoHtml = (crypto || []).slice(0, 10).map((coin, i) => `
+                <div class="data-item">
+                    <div class="data-rank ${getRankClass(i + 1)}">${i + 1}</div>
+                    <div class="data-item-main">
+                        <div class="data-item-title">${coin.name}</div>
+                        <div class="data-item-meta">
+                            <span class="tag tag-warning">${coin.symbol}</span>
+                            ${coin.market_cap ? `<span>MCap: ${formatNumber(coin.market_cap)}</span>` : ''}
+                        </div>
+                    </div>
+                    <div class="data-item-value">
+                        <div class="data-item-price">${formatPrice(coin.price)}</div>
+                        <div class="data-item-change ${(coin.change_24h || 0) >= 0 ? 'up' : 'down'}">${formatPercent(coin.change_24h)}</div>
+                    </div>
+                </div>
+            `).join('');
+            document.getElementById('list-crypto').innerHTML = cryptoHtml || '<div class="data-item">No data available</div>';
+
+            // Dashboard market overview
+            const dashboardMarket = (indices || []).slice(0, 5).concat((crypto || []).slice(0, 3)).map((item, i) => `
+                <div class="data-item">
+                    <div class="data-item-main">
+                        <div class="data-item-title">${item.name}</div>
+                        <div class="data-item-meta"><span>${item.symbol}</span></div>
+                    </div>
+                    <div class="data-item-value">
+                        <div class="data-item-price">${formatPrice(item.price)}</div>
+                        <div class="data-item-change ${(item.change_pct || item.change_24h || 0) >= 0 ? 'up' : 'down'}">
+                            ${formatPercent(item.change_pct || item.change_24h)}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            document.getElementById('dashboard-market').innerHTML = dashboardMarket || '<div class="data-item">Loading...</div>';
+        }
+
+        function renderYouTubeData(videos) {
+            const html = (videos || []).slice(0, 15).map((video, i) => `
+                <div class="data-item">
+                    <div class="data-rank ${getRankClass(i + 1)}">${i + 1}</div>
+                    <div class="data-item-main">
+                        <div class="data-item-title">
+                            <a href="${video.url || '#'}" target="_blank">${video.title}</a>
+                        </div>
+                        <div class="data-item-meta">
+                            <span>${video.channel}</span>
+                            <span>${formatNumber(video.views)} views</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            document.getElementById('list-youtube').innerHTML = html || '<div class="data-item">No data available</div>';
+
+            // Dashboard YouTube
+            const dashboardHtml = (videos || []).slice(0, 5).map((video, i) => `
+                <div class="data-item">
+                    <div class="data-item-main">
+                        <div class="data-item-title">${video.title?.substring(0, 40)}...</div>
+                        <div class="data-item-meta"><span>${formatNumber(video.views)} views</span></div>
+                    </div>
+                </div>
+            `).join('');
+            document.getElementById('dashboard-youtube').innerHTML = dashboardHtml || '<div class="data-item">Loading...</div>';
+        }
+
+        function renderTikTokData(data) {
+            if (!data) return;
+
+            const hashtags = data.hashtags || [];
+            const sounds = data.sounds || [];
+            const creators = data.creators || [];
+
+            document.getElementById('list-tiktok-hashtags').innerHTML = hashtags.slice(0, 10).map((h, i) => `
+                <div class="data-item">
+                    <div class="data-rank ${getRankClass(i + 1)}">${i + 1}</div>
+                    <div class="data-item-main">
+                        <div class="data-item-title">${h.hashtag}</div>
+                        <div class="data-item-meta">
+                            <span class="tag tag-pink">${h.category}</span>
+                            <span>${h.views} views</span>
+                        </div>
+                    </div>
+                    <div class="data-item-value">
+                        <span class="tag tag-success">${h.growth}</span>
+                    </div>
+                </div>
+            `).join('') || '<div class="data-item">No data</div>';
+
+            document.getElementById('list-tiktok-sounds').innerHTML = sounds.slice(0, 10).map((s, i) => `
+                <div class="data-item">
+                    <div class="data-rank ${getRankClass(i + 1)}">${i + 1}</div>
+                    <div class="data-item-main">
+                        <div class="data-item-title">${s.sound_name}</div>
+                        <div class="data-item-meta">
+                            <span>${s.artist}</span>
+                            <span>${s.duration}</span>
+                        </div>
+                    </div>
+                    <div class="data-item-value">
+                        <span class="tag tag-info">${s.uses} uses</span>
+                    </div>
+                </div>
+            `).join('') || '<div class="data-item">No data</div>';
+
+            document.getElementById('list-tiktok-creators').innerHTML = creators.slice(0, 10).map((c, i) => `
+                <div class="data-item">
+                    <div class="data-rank ${getRankClass(i + 1)}">${i + 1}</div>
+                    <div class="data-item-main">
+                        <div class="data-item-title">${c.username}</div>
+                        <div class="data-item-meta">
+                            <span class="tag tag-primary">${c.category}</span>
+                            <span>${c.followers} followers</span>
+                        </div>
+                    </div>
+                    <div class="data-item-value">
+                        <span class="tag tag-success">${c.engagement_rate}</span>
+                    </div>
+                </div>
+            `).join('') || '<div class="data-item">No data</div>';
+
+            // Dashboard TikTok
+            document.getElementById('dashboard-tiktok').innerHTML = hashtags.slice(0, 5).map((h, i) => `
+                <div class="data-item">
+                    <div class="data-item-main">
+                        <div class="data-item-title">${h.hashtag}</div>
+                        <div class="data-item-meta"><span>${h.views}</span></div>
+                    </div>
+                    <span class="tag tag-success">${h.growth}</span>
+                </div>
+            `).join('') || '<div class="data-item">Loading...</div>';
+        }
+
+        function renderInstagramData(data) {
+            if (!data) return;
+
+            const hashtags = data.hashtags || [];
+            const reels = data.reels || [];
+            const creators = data.creators || [];
+            const audio = data.audio || [];
+
+            document.getElementById('list-instagram-hashtags').innerHTML = hashtags.slice(0, 10).map((h, i) => `
+                <div class="data-item">
+                    <div class="data-rank ${getRankClass(i + 1)}">${i + 1}</div>
+                    <div class="data-item-main">
+                        <div class="data-item-title">${h.hashtag}</div>
+                        <div class="data-item-meta">
+                            <span class="tag tag-pink">${h.category}</span>
+                            <span>${h.posts} posts</span>
+                        </div>
+                    </div>
+                    <div class="data-item-value">
+                        <span class="tag tag-success">+${h.growth_pct?.toFixed(1)}%</span>
+                    </div>
+                </div>
+            `).join('') || '<div class="data-item">No data</div>';
+
+            document.getElementById('list-instagram-reels').innerHTML = reels.slice(0, 10).map((r, i) => `
+                <div class="data-item">
+                    <div class="data-rank ${getRankClass(i + 1)}">${i + 1}</div>
+                    <div class="data-item-main">
+                        <div class="data-item-title">${r.title}</div>
+                        <div class="data-item-meta">
+                            <span>${r.creator}</span>
+                            <span>${r.views} views</span>
+                        </div>
+                    </div>
+                    <div class="data-item-value">
+                        <span class="tag tag-danger">${r.likes} likes</span>
+                    </div>
+                </div>
+            `).join('') || '<div class="data-item">No data</div>';
+
+            document.getElementById('list-instagram-creators').innerHTML = creators.slice(0, 10).map((c, i) => `
+                <div class="data-item">
+                    <div class="data-rank ${getRankClass(i + 1)}">${i + 1}</div>
+                    <div class="data-item-main">
+                        <div class="data-item-title">${c.username} ${c.verified ? '✓' : ''}</div>
+                        <div class="data-item-meta">
+                            <span class="tag tag-primary">${c.category}</span>
+                            <span>${c.followers} followers</span>
+                        </div>
+                    </div>
+                    <div class="data-item-value">
+                        <span class="tag tag-success">${c.engagement_rate}</span>
+                    </div>
+                </div>
+            `).join('') || '<div class="data-item">No data</div>';
+
+            document.getElementById('list-instagram-audio').innerHTML = audio.slice(0, 10).map((a, i) => `
+                <div class="data-item">
+                    <div class="data-rank ${getRankClass(i + 1)}">${i + 1}</div>
+                    <div class="data-item-main">
+                        <div class="data-item-title">${a.name}</div>
+                        <div class="data-item-meta">
+                            <span>${a.artist}</span>
+                            <span class="tag tag-info">${a.genre}</span>
+                        </div>
+                    </div>
+                    <div class="data-item-value">
+                        <span>${a.reels_count} reels</span>
+                    </div>
+                </div>
+            `).join('') || '<div class="data-item">No data</div>';
+
+            // Dashboard Instagram
+            document.getElementById('dashboard-instagram').innerHTML = reels.slice(0, 5).map((r, i) => `
+                <div class="data-item">
+                    <div class="data-item-main">
+                        <div class="data-item-title">${r.title}</div>
+                        <div class="data-item-meta"><span>${r.views} views</span></div>
+                    </div>
+                </div>
+            `).join('') || '<div class="data-item">Loading...</div>';
+        }
+
+        function renderNewsData(news, hackernews) {
+            document.getElementById('list-news').innerHTML = (news || []).slice(0, 15).map((item, i) => `
+                <div class="data-item">
+                    <div class="data-item-main">
+                        <div class="data-item-title">
+                            <a href="${item.link || '#'}" target="_blank">${item.title}</a>
+                        </div>
+                        <div class="data-item-meta">
+                            <span>${item.source}</span>
+                            <span class="tag tag-info">${item.category}</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('') || '<div class="data-item">No data</div>';
+
+            document.getElementById('list-hackernews').innerHTML = (hackernews || []).slice(0, 15).map((item, i) => `
+                <div class="data-item">
+                    <div class="data-item-main">
+                        <div class="data-item-title">
+                            <a href="${item.url || '#'}" target="_blank">${item.title}</a>
+                        </div>
+                        <div class="data-item-meta">
+                            <span class="tag tag-warning">${item.score} pts</span>
+                            <span>${item.comments} comments</span>
+                            <span>by ${item.author}</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('') || '<div class="data-item">No data</div>';
+        }
+
+        function renderTechData(github, producthunt) {
+            document.getElementById('list-github').innerHTML = (github || []).slice(0, 15).map((repo, i) => `
+                <div class="data-item">
+                    <div class="data-rank ${getRankClass(i + 1)}">${i + 1}</div>
+                    <div class="data-item-main">
+                        <div class="data-item-title">
+                            <a href="${repo.url || '#'}" target="_blank">${repo.full_name || repo.name}</a>
+                        </div>
+                        <div class="data-item-meta">
+                            <span class="tag tag-primary">${repo.language || 'N/A'}</span>
+                            <span>${formatNumber(repo.stars)} stars</span>
+                            <span>${formatNumber(repo.forks)} forks</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('') || '<div class="data-item">No data</div>';
+
+            document.getElementById('list-producthunt').innerHTML = (producthunt || []).slice(0, 15).map((product, i) => `
+                <div class="data-item">
+                    <div class="data-rank ${getRankClass(i + 1)}">${i + 1}</div>
+                    <div class="data-item-main">
+                        <div class="data-item-title">
+                            <a href="${product.url || '#'}" target="_blank">${product.name}</a>
+                        </div>
+                        <div class="data-item-meta">
+                            <span>${product.tagline}</span>
+                        </div>
+                    </div>
+                    <div class="data-item-value">
+                        <span class="tag tag-warning">${product.votes} votes</span>
+                    </div>
+                </div>
+            `).join('') || '<div class="data-item">No data</div>';
+        }
+
+        // ==================== Update Charts with Data ====================
+        async function updateCharts() {
+            // Fetch stock history
+            const stockHistory = await fetchData('/api/market/history/^GSPC?days=30');
+            if (stockHistory && charts.stock) {
+                charts.stock.updateSeries([{
+                    name: 'S&P 500',
+                    data: stockHistory.map(d => ({ x: new Date(d.date), y: d.close }))
+                }]);
+
+                // Update candlestick
+                charts.candlestick.updateSeries([{
+                    data: stockHistory.map(d => ({
+                        x: new Date(d.date),
+                        y: [d.open, d.high, d.low, d.close]
+                    }))
+                }]);
+            }
+
+            // Fetch social comparison
+            const comparison = await fetchData('/api/charts/comparison');
+            if (comparison && charts.socialComparison) {
+                const trends = comparison.trends;
+                charts.socialComparison.updateSeries([
+                    { name: 'YouTube', data: trends.youtube.map((v, i) => ({ x: new Date(trends.dates[i]), y: v })) },
+                    { name: 'TikTok', data: trends.tiktok.map((v, i) => ({ x: new Date(trends.dates[i]), y: v })) },
+                    { name: 'Instagram', data: trends.instagram.map((v, i) => ({ x: new Date(trends.dates[i]), y: v })) }
+                ]);
+
+                // Platform comparison bar chart
+                charts.platformComparison.updateSeries([
+                    { name: 'Engagement Rate (%)', data: comparison.metrics.engagement_rate },
+                    { name: 'Growth Rate (%)', data: comparison.metrics.growth_rate }
+                ]);
+            }
+
+            // YouTube history
+            const youtubeHistory = await fetchData('/api/social/youtube/history');
+            if (youtubeHistory && charts.youtubeTrends) {
+                charts.youtubeTrends.updateSeries([{
+                    name: 'Total Views',
+                    data: youtubeHistory.map(d => ({ x: new Date(d.date), y: d.total_views }))
+                }]);
+            }
+
+            // TikTok history
+            const tiktokHistory = await fetchData('/api/tiktok/history');
+            if (tiktokHistory && charts.tiktokTrends) {
+                charts.tiktokTrends.updateSeries([{
+                    name: 'Engagement',
+                    data: tiktokHistory.map(d => ({ x: new Date(d.date), y: d.avg_engagement }))
+                }]);
+            }
+
+            // Instagram history
+            const instagramHistory = await fetchData('/api/instagram/history');
+            if (instagramHistory && charts.instagramTrends) {
+                charts.instagramTrends.updateSeries([{
+                    name: 'Engagement Rate',
+                    data: instagramHistory.map(d => ({ x: new Date(d.date), y: d.value }))
+                }]);
+            }
+        }
+
+        // ==================== Main Data Load ====================
+        async function loadAllData() {
+            const btn = document.querySelector('.refresh-btn');
+            btn.classList.add('loading');
+
+            try {
+                // Fetch all data in parallel
+                const [indices, crypto, youtube, tiktok, instagram, news, hackernews, github, producthunt] = await Promise.all([
+                    fetchData('/api/market/indices'),
+                    fetchData('/api/market/crypto'),
+                    fetchData('/api/social/youtube'),
+                    fetchData('/api/tiktok'),
+                    fetchData('/api/instagram'),
+                    fetchData('/api/news/top'),
+                    fetchData('/api/news/hackernews'),
+                    fetchData('/api/tech/github'),
+                    fetchData('/api/tech/producthunt')
+                ]);
+
+                // Render all data
+                renderMarketData(indices, crypto);
+                renderYouTubeData(youtube);
+                renderTikTokData(tiktok);
+                renderInstagramData(instagram);
+                renderNewsData(news, hackernews);
+                renderTechData(github, producthunt);
+
+                // Update KPIs
+                document.getElementById('kpi-social-value').textContent = formatNumber(Math.floor(Math.random() * 500) + 100) + 'M';
+                document.getElementById('kpi-trending-value').textContent = Math.floor(Math.random() * 50) + 150;
+
+                // Update charts
+                await updateCharts();
+
+                // Update timestamp
+                document.getElementById('last-updated').textContent = new Date().toLocaleString();
+
+                showToast('Data refreshed successfully');
+            } catch (error) {
+                console.error('Error loading data:', error);
+                showToast('Error loading data');
+            } finally {
+                btn.classList.remove('loading');
+            }
+        }
+
+        function refreshAllData() {
+            loadAllData();
+        }
+
+        // ==================== WebSocket Connection ====================
+        function connectWebSocket() {
+            const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            ws = new WebSocket(`${wsProtocol}//${window.location.host}/ws`);
+
+            ws.onopen = () => {
+                console.log('WebSocket connected');
+                document.querySelector('.live-indicator').style.display = 'flex';
+            };
+
+            ws.onmessage = (event) => {
+                const data = JSON.parse(event.data);
+                if (data.type === 'market_update') {
+                    renderMarketData(data.data.indices, data.data.crypto);
+                }
+            };
+
+            ws.onclose = () => {
+                console.log('WebSocket disconnected');
+                document.querySelector('.live-indicator').style.display = 'none';
+                // Reconnect after 5 seconds
+                setTimeout(connectWebSocket, 5000);
+            };
+
+            ws.onerror = (error) => {
+                console.error('WebSocket error:', error);
+            };
+        }
+
+        // ==================== Initialize ====================
+        document.addEventListener('DOMContentLoaded', () => {
+            initCharts();
+            loadAllData();
+            connectWebSocket();
+
+            // Auto-refresh every 5 minutes
+            setInterval(loadAllData, 300000);
+        });
+    </script>
+</body>
+</html>
